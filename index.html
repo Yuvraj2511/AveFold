@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yuvraj Singh — Architectural Studio & AI Lab</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Typography: Instrument Serif, Manrope, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Manrope"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — ARCHITECTURAL STUDIO & AI LAB
+    ============================================================ */
+    :root {
+      /* Drafting Paper (Light) */
+      --bg-paper: #F5F2EB;
+      --bg-surface: #FCFBF8;
+      --bg-subtle: #EAE5D9;
+      --ink-primary: #141413;
+      --ink-secondary: #52504A;
+      --ink-muted: #78746B;
+      --border-hairline: #D8D2C5;
+      --border-strong: #BDB5A5;
+      --accent: #E04326;
+      --accent-hover: #C2341A;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(224, 67, 38, 0.10);
+      --grid-line: rgba(20, 20, 19, 0.055);
+      --status-ok: #15803D;
+      --status-soft: rgba(21, 128, 61, 0.11);
+      --vision-color: #E04326;
+    }
+
+    html.dark {
+      /* Obsidian Lab (Dark) */
+      --bg-paper: #0D0E10;
+      --bg-surface: #141619;
+      --bg-subtle: #1D2025;
+      --ink-primary: #F2F0EA;
+      --ink-secondary: #A1A5AE;
+      --ink-muted: #727782;
+      --border-hairline: #272B33;
+      --border-strong: #3B414D;
+      --accent: #B8FF3B;
+      --accent-hover: #A3F022;
+      --accent-ink: #0D0E10;
+      --accent-soft: rgba(184, 255, 59, 0.12);
+      --grid-line: rgba(242, 240, 234, 0.045);
+      --status-ok: #B8FF3B;
+      --status-soft: rgba(184, 255, 59, 0.12);
+      --vision-color: #B8FF3B;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: 'Manrope', system-ui, sans-serif;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 32px 32px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    /* Architectural Surfaces */
+    .studio-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      transition: border-color 0.2s ease, background-color 0.25s ease, box-shadow 0.2s ease;
+    }
+
+    .studio-card-hover:hover {
+      border-color: var(--accent);
+    }
+
+    .hairline-b { border-bottom: 1px solid var(--border-hairline); }
+    .hairline-t { border-top: 1px solid var(--border-hairline); }
+    .hairline-box { border: 1px solid var(--border-hairline); }
+
+    .text-ink { color: var(--ink-primary); }
+    .text-secondary { color: var(--ink-secondary); }
+    .text-muted { color: var(--ink-muted); }
+    .text-accent { color: var(--accent); }
+    .bg-surface { background-color: var(--bg-surface); }
+    .bg-subtle { background-color: var(--bg-subtle); }
+    .bg-accent {
+      background-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .bg-accent:hover {
+      background-color: var(--accent-hover);
+    }
+
+    /* ============================================================
+       3D FLIPPABLE STUDIO PASS
+    ============================================================ */
+    .pass-scene {
+      perspective: 1100px;
+    }
+
+    .pass-card {
+      position: relative;
+      width: 100%;
+      min-height: 365px;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pass-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .pass-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem;
+      box-shadow: 0 14px 35px -16px rgba(0, 0, 0, 0.16);
+    }
+
+    .pass-back {
+      transform: rotateY(180deg);
+    }
+
+    /* ============================================================
+       AI VISION / X-RAY MODE
+    ============================================================ */
+    body.vision-active [data-vision] {
+      position: relative;
+      outline: 1.5px dashed var(--vision-color) !important;
+      outline-offset: 4px;
+    }
+
+    body.vision-active [data-vision]::before {
+      content: attr(data-vision);
+      position: absolute;
+      top: -12px;
+      left: 8px;
+      z-index: 30;
+      padding: 1px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      background-color: var(--vision-color);
+      color: var(--accent-ink);
+      border-radius: 2px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #visionHud {
+      display: none;
+    }
+
+    body.vision-active #visionHud {
+      display: flex;
+    }
+
+    /* ============================================================
+       TOAST NOTIFICATION
+    ============================================================ */
+    #toast {
+      transform: translateY(140%);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      background-color: var(--ink-primary);
+      color: var(--bg-paper);
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ============================================================
+       A4 RESUME SHEET STYLING (MODAL PREVIEW & PRINT)
+    ============================================================ */
+    .resume-sheet {
+      background-color: #FFFFFF;
+      color: #141413;
+      font-family: 'Manrope', system-ui, sans-serif;
+      font-size: 12px;
+      line-height: 1.44;
+      width: 100%;
+      max-width: 210mm;
+      margin: 0 auto;
+    }
+
+    .resume-sheet h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 28px;
+      line-height: 1.05;
+      color: #111110;
+      margin: 0;
+    }
+
+    .resume-sheet .r-section {
+      margin-top: 11px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .resume-sheet .r-section-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #E04326;
+      border-bottom: 1px solid #D8D2C5;
+      padding-bottom: 2px;
+      margin-bottom: 6px;
+    }
+
+    .resume-sheet .r-item {
+      margin-bottom: 7px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .resume-sheet .r-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .resume-sheet .r-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .resume-sheet .r-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #52504A;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .resume-sheet ul.r-list {
+      list-style-type: disc;
+      list-style-position: outside;
+      padding-left: 16px;
+      margin: 3px 0 0 0;
+    }
+
+    .resume-sheet ul.r-list li {
+      margin-bottom: 2.5px;
+      padding-left: 2px;
+      color: #262523;
+    }
+
+    .resume-sheet ul.r-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .resume-sheet .r-skills-grid {
+      display: grid;
+      grid-template-columns: 124px 1fr;
+      row-gap: 3px;
+      column-gap: 10px;
+      font-size: 11px;
+    }
+
+    .resume-sheet .r-skill-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: #141413;
+    }
+
+    #print-resume-sheet {
+      display: none;
+    }
+
+    /* ============================================================
+       DEDICATED PRINT / PDF STYLESHEET
+    ============================================================ */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 11mm 13mm;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #141413 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      #app-shell,
+      #cliModal,
+      #resumeModal,
+      #visionHud,
+      #toast {
+        display: none !important;
+      }
+
+      #print-resume-sheet {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ============================================================
+       AI VISION / X-RAY LIVE TELEMETRY HUD
+  ============================================================ -->
+  <div id="visionHud" class="fixed bottom-4 left-4 z-50 items-center gap-3 px-3.5 py-2 rounded-[4px] font-mono text-[11px] shadow-lg hairline-box" style="background-color: var(--bg-surface); border-color: var(--accent);">
+    <span class="inline-block w-2 h-2 rounded-full animate-pulse" style="background-color: var(--accent);"></span>
+    <span class="text-accent font-semibold">X-RAY VISION: ON</span>
+    <span class="text-muted">|</span>
+    <span id="cursorCoords" class="text-ink">X: 0000 · Y: 0000</span>
+  </div>
+
+  <!-- ============================================================
+       MAIN INTERACTIVE APPLICATION SHELL
+  ============================================================ -->
+  <div id="app-shell">
+    <!-- Sticky Architectural Top Bar -->
+    <header class="sticky top-0 z-40 w-full hairline-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-paper) 90%, transparent);">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Brand + Status -->
+        <a href="#overview" class="flex items-center gap-2.5 font-mono text-xs sm:text-sm font-semibold tracking-wider text-ink">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background-color: var(--status-ok);"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5" style="background-color: var(--status-ok);"></span>
+          </span>
+          <span>YS <span class="text-accent">//</span> LAB</span>
+        </a>
+
+        <!-- Desktop Section Links -->
+        <nav class="hidden lg:flex items-center gap-6 font-mono text-xs uppercase tracking-wider text-secondary">
+          <a href="#overview" class="hover:text-[var(--accent)] transition-colors">Overview</a>
+          <a href="#projects" class="hover:text-[var(--accent)] transition-colors">Dossiers</a>
+          <a href="#skills" class="hover:text-[var(--accent)] transition-colors">Skills</a>
+          <a href="#certifications" class="hover:text-[var(--accent)] transition-colors">Certs</a>
+          <a href="#background" class="hover:text-[var(--accent)] transition-colors">Background</a>
+        </nav>
+
+        <!-- Studio Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- X-Ray Vision Toggle -->
+          <button
+            id="visionToggle"
+            type="button"
+            title="Toggle AI Vision / X-Ray Bounding Boxes"
+            class="px-2.5 py-1.5 rounded-[4px] hairline-box font-mono text-[11px] font-medium text-ink bg-surface hover:border-[var(--accent)] transition-colors cursor-pointer"
+          >
+            X-Ray
+          </button>
+
+          <!-- CLI Terminal Toggle -->
+          <button
+            id="cliToggle"
+            type="button"
+            title="Open Command Terminal (Press /)"
+            class="px-2.5 py-1.5 rounded-[4px] hairline-box font-mono text-[11px] font-medium text-ink bg-surface hover:border-[var(--accent)] transition-colors cursor-pointer"
+          >
+            CLI <span class="hidden sm:inline text-muted">[/]</span>
+          </button>
+
+          <!-- Resume Modal Button -->
+          <button
+            id="navResumeBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-[4px] font-mono text-[11px] font-semibold bg-accent transition-colors cursor-pointer"
+          >
+            Resume
+          </button>
+
+          <!-- Theme Toggle -->
+          <button
+            id="themeToggle"
+            type="button"
+            aria-label="Toggle Drafting Paper and Obsidian Lab Theme"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] hairline-box font-mono text-[11px] font-medium text-ink bg-surface hover:border-[var(--accent)] transition-colors cursor-pointer"
+          >
+            <span id="themeIcon" aria-hidden="true">☾</span>
+            <span id="themeLabel" class="hidden sm:inline">Obsidian</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Studio Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-24 space-y-20">
+
+      <!-- ============================================================
+           HERO SECTION + 3D FLIPPABLE STUDIO PASS
+      ============================================================ -->
+      <section id="overview" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left: Editorial Identity -->
+        <div class="lg:col-span-7 space-y-6" data-vision="HERO_ENTITY [0.99]">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-[4px] font-mono text-[11px] font-medium" style="background-color: var(--status-soft); color: var(--status-ok);">
+            <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--status-ok);"></span>
+            ARCHITECTURAL STUDIO &amp; AI LAB · OPEN TO ROLES
+          </div>
+
+          <div>
+            <h1 class="font-serif text-5xl sm:text-6xl lg:text-[74px] leading-[0.95] tracking-tight text-ink">
+              Yuvraj Singh
+            </h1>
+            <p class="mt-3 font-serif italic text-2xl sm:text-3xl text-accent">
+              Software Developer &amp; AI Enthusiast
+            </p>
+          </div>
+
+          <p class="text-secondary text-base sm:text-[17px] leading-relaxed max-w-2xl">
+            I enjoy turning ideas into practical software applications and intelligent systems. My work spans full-stack development, machine learning, computer vision and Generative AI.
+          </p>
+
+          <!-- Action Row -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="#projects"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-[4px] bg-accent font-mono text-xs font-semibold transition-colors"
+            >
+              Inspect Dossiers ↓
+            </a>
+            <button
+              id="heroResumeBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-[4px] hairline-box bg-surface font-mono text-xs font-medium text-ink hover:border-[var(--accent)] transition-colors cursor-pointer"
+            >
+              View / Print Resume
+            </button>
+            <button
+              type="button"
+              onclick="openCliModal()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-[4px] hairline-box bg-subtle font-mono text-xs text-secondary hover:text-ink transition-colors cursor-pointer"
+            >
+              Press <kbd class="px-1.5 py-0.5 rounded bg-surface text-ink">/</kbd> for CLI
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: 3D Flippable Studio Pass -->
+        <div class="lg:col-span-5 pass-scene" id="passTiltZone" data-vision="STUDIO_PASS_3D [0.97]">
+          <div class="pass-card" id="studioPassCard">
+            <!-- FRONT FACE -->
+            <div class="pass-face">
+              <div class="flex items-center justify-between pb-3 hairline-b">
+                <span class="font-mono text-[11px] uppercase tracking-widest text-muted">LAB PASS // 01</span>
+                <span class="px-2 py-0.5 rounded-[3px] font-mono text-[10px] font-semibold bg-subtle text-accent">OCI GENAI PRO '25</span>
+              </div>
+
+              <div class="py-4 space-y-4">
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-[6px] bg-accent flex items-center justify-center font-serif text-2xl font-bold shrink-0">
+                    YS
+                  </div>
+                  <div>
+                    <div class="font-bold text-lg text-ink leading-tight">Yuvraj Singh</div>
+                    <div class="font-mono text-xs text-secondary mt-0.5">B.Tech CSE (Core) · VIT Vellore</div>
+                    <div class="font-mono text-[11px] text-accent font-semibold mt-0.5">CGPA: 8.44 / 10.0</div>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="font-mono text-[10px] uppercase tracking-widest text-muted">Primary Engineering Tracks</div>
+                  <div class="grid grid-cols-1 gap-1.5 font-mono text-xs">
+                    <div class="px-2.5 py-1.5 rounded-[4px] bg-subtle flex justify-between">
+                      <span class="text-ink">Full-Stack &amp; Real-Time Systems</span>
+                      <span class="text-accent">01</span>
+                    </div>
+                    <div class="px-2.5 py-1.5 rounded-[4px] bg-subtle flex justify-between">
+                      <span class="text-ink">Multimodal AI &amp; Deep Learning</span>
+                      <span class="text-accent">02</span>
+                    </div>
+                    <div class="px-2.5 py-1.5 rounded-[4px] bg-subtle flex justify-between">
+                      <span class="text-ink">Generative AI &amp; Computer Vision</span>
+                      <span class="text-accent">03</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 hairline-t flex items-center justify-between">
+                <span class="font-mono text-[10px] text-muted">HOVER TO TILT</span>
+                <button
+                  type="button"
+                  onclick="togglePassFlip()"
+                  class="px-3 py-1.5 rounded-[4px] hairline-box bg-subtle font-mono text-xs font-medium text-ink hover:border-[var(--accent)] transition-colors cursor-pointer"
+                >
+                  Flip Pass ↻
+                </button>
+              </div>
+            </div>
+
+            <!-- BACK FACE -->
+            <div class="pass-face pass-back">
+              <div class="flex items-center justify-between pb-3 hairline-b">
+                <span class="font-mono text-[11px] uppercase tracking-widest text-accent">TELEMETRY &amp; CONTACT</span>
+                <span id="istClock" class="font-mono text-[11px] text-ink font-semibold">--:--:-- IST</span>
+              </div>
+
+              <div class="py-3 space-y-3">
+                <div class="p-2.5 rounded-[4px] bg-subtle flex items-center justify-between font-mono text-xs">
+                  <span class="text-secondary">VIT Vellore (2023–2027)</span>
+                  <span class="text-ink font-bold">CGPA 8.44</span>
+                </div>
+
+                <!-- Click-to-copy Email -->
+                <button
+                  type="button"
+                  onclick="copyText('0yuvraj456@gmail.com', 'Email copied: 0yuvraj456@gmail.com')"
+                  class="w-full p-2.5 rounded-[4px] hairline-box bg-surface hover:border-[var(--accent)] flex items-center justify-between font-mono text-xs text-left transition-colors cursor-pointer"
+                >
+                  <span class="text-ink truncate">0yuvraj456@gmail.com</span>
+                  <span class="text-accent text-[10px] shrink-0 ml-2">COPY</span>
+                </button>
+
+                <!-- Click-to-copy Phone -->
+                <button
+                  type="button"
+                  onclick="copyText('+91-8840921606', 'Phone copied: +91-8840921606')"
+                  class="w-full p-2.5 rounded-[4px] hairline-box bg-surface hover:border-[var(--accent)] flex items-center justify-between font-mono text-xs text-left transition-colors cursor-pointer"
+                >
+                  <span class="text-ink">+91-8840921606</span>
+                  <span class="text-accent text-[10px] shrink-0 ml-2">COPY</span>
+                </button>
+
+                <!-- Direct Links -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <a
+                    href="https://github.com/Yuvraj2511"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="py-2 px-3 rounded-[4px] bg-accent text-center font-mono text-xs font-semibold transition-colors"
+                  >
+                    GitHub ↗
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/yuvraj-singh-10682028a?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="py-2 px-3 rounded-[4px] hairline-box bg-subtle text-center font-mono text-xs font-semibold text-ink hover:border-[var(--accent)] transition-colors"
+                  >
+                    LinkedIn ↗
+                  </a>
+                </div>
+              </div>
+
+              <div class="pt-3 hairline-t flex items-center justify-between">
+                <span class="font-mono text-[10px] text-muted">LUCKNOW / VELLORE, IN</span>
+                <button
+                  type="button"
+                  onclick="togglePassFlip()"
+                  class="px-3 py-1.5 rounded-[4px] hairline-box bg-subtle font-mono text-xs font-medium text-ink hover:border-[var(--accent)] transition-colors cursor-pointer"
+                >
+                  Flip Back ↻
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 01 — ENGINEERING DOSSIERS (PROJECTS + INLINE LABS)
+      ============================================================ -->
+      <section id="projects" class="scroll-mt-24 space-y-6" data-vision="DOSSIER_MODULE [0.98]">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 hairline-b">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-accent">01 // Engineering Dossiers</span>
+            <h2 class="font-serif text-4xl sm:text-5xl text-ink mt-1">Featured Systems &amp; Interactive Labs</h2>
+          </div>
+
+          <!-- Category Filter Buttons -->
+          <div id="projectFilters" class="flex flex-wrap gap-2">
+            <button data-filter="All" class="proj-filter px-3.5 py-1.5 rounded-[4px] font-mono text-xs font-semibold bg-accent cursor-pointer transition-colors">All</button>
+            <button data-filter="AI/ML" class="proj-filter px-3.5 py-1.5 rounded-[4px] font-mono text-xs font-medium hairline-box bg-surface text-secondary hover:text-ink cursor-pointer transition-colors">AI/ML</button>
+            <button data-filter="Full-Stack" class="proj-filter px-3.5 py-1.5 rounded-[4px] font-mono text-xs font-medium hairline-box bg-surface text-secondary hover:text-ink cursor-pointer transition-colors">Full-Stack</button>
+            <button data-filter="Real-Time" class="proj-filter px-3.5 py-1.5 rounded-[4px] font-mono text-xs font-medium hairline-box bg-surface text-secondary hover:text-ink cursor-pointer transition-colors">Real-Time</button>
+          </div>
+        </div>
+
+        <!-- Dossiers List -->
+        <div class="space-y-8" id="dossiersContainer">
+
+          <!-- ========================================================
+               DOSSIER 01: ContentIQ
+          ======================================================== -->
+          <article class="dossier-card studio-card studio-card-hover p-6 sm:p-8 space-y-6" data-categories="Full-Stack,AI/ML" data-vision="DOSSIER_01: CONTENTIQ [0.96]">
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 hairline-b">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <span class="text-accent font-bold">DOSSIER 01</span>
+                  <span class="text-muted">·</span>
+                  <span class="px-2 py-0.5 rounded bg-subtle text-ink">Full-Stack</span>
+                  <span class="px-2 py-0.5 rounded bg-subtle text-ink">AI/ML</span>
+                </div>
+                <h3 class="font-serif text-3xl sm:text-4xl text-ink">ContentIQ — Full-Stack Content Analysis Platform</h3>
+              </div>
+              <a
+                href="https://github.com/Yuvraj2511/ContentIQ"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-[4px] bg-accent font-mono text-xs font-semibold transition-colors"
+              >
+                View on GitHub ↗
+              </a>
+            </div>
+
+            <!-- Visual Architecture Pipeline -->
+            <div class="p-4 rounded-[4px] bg-subtle hairline-box space-y-2">
+              <div class="font-mono text-[10px] uppercase tracking-widest text-muted">Architecture Pipeline</div>
+              <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink">
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">PDF / Image Upload</span>
+                <span class="text-accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">PyPDF &amp; Tesseract OCR</span>
+                <span class="text-accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">FastAPI REST Engine</span>
+                <span class="text-accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">React Insights UI (Docker + Render)</span>
+              </div>
+            </div>
+
+            <p class="text-sm sm:text-base text-secondary leading-relaxed">
+              Full-stack platform for analyzing PDF documents and images, extracting text via PDF parsing and OCR, and generating content quality insights and improvement suggestions. Built REST APIs with FastAPI and deployed separated React frontend and Dockerized backend on Render.
+            </p>
+
+            <!-- Tech Stack -->
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">React.js</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">JavaScript</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Python</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">FastAPI</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">PyPDF</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Pillow</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">PyTesseract</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Tesseract OCR</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Docker</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Render</span>
+            </div>
+          </article>
+
+          <!-- ========================================================
+               DOSSIER 02: Parkinson's Multimodal CBR + GMU LAB
+          ======================================================== -->
+          <article class="dossier-card studio-card studio-card-hover p-6 sm:p-8 space-y-6" data-categories="AI/ML" data-vision="DOSSIER_02: PARKINSONS_CBR [0.99]">
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 hairline-b">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <span class="text-accent font-bold">DOSSIER 02</span>
+                  <span class="text-muted">·</span>
+                  <span class="px-2 py-0.5 rounded bg-subtle text-ink">AI/ML</span>
+                  <span class="px-2 py-0.5 rounded bg-subtle text-accent">INTERACTIVE LAB INCLUDED</span>
+                </div>
+                <h3 class="font-serif text-3xl sm:text-4xl text-ink leading-tight">
+                  Multimodal Case-Based Clinical Decision Support for Parkinson's Disease
+                </h3>
+              </div>
+              <a
+                href="https://github.com/Yuvraj2511/parkinsons_multimodal_cbr"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-[4px] bg-accent font-mono text-xs font-semibold transition-colors"
+              >
+                View on GitHub ↗
+              </a>
+            </div>
+
+            <!-- Visual Architecture Pipeline -->
+            <div class="p-4 rounded-[4px] bg-subtle hairline-box space-y-2">
+              <div class="font-mono text-[10px] uppercase tracking-widest text-muted">Multimodal Fusion Pipeline</div>
+              <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink">
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">Speech (2D CNN + BiLSTM)</span>
+                <span class="text-accent font-bold">+</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">3D MRI (3D ResNet-50 + Grad-CAM)</span>
+                <span class="text-accent font-bold">+</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">Clinical Tabular (MLP)</span>
+                <span class="text-accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">Gated Multimodal Unit (GMU)</span>
+                <span class="text-accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">4R CBR Patient-Twin Engine</span>
+              </div>
+            </div>
+
+            <!-- Expandable 4-Stage Preprocessing Notes -->
+            <details class="rounded-[4px] hairline-box bg-surface group">
+              <summary class="px-4 py-3 font-mono text-xs font-semibold text-ink cursor-pointer flex items-center justify-between select-none">
+                <span>Expand 4-Stage Dataset Preprocessing Architecture</span>
+                <span class="text-accent group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <div class="px-4 pb-4 pt-2 hairline-t grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-secondary leading-relaxed">
+                <div class="p-3 rounded bg-subtle space-y-1">
+                  <div class="font-mono font-semibold text-ink">1. Speech Preprocessing <span class="text-accent">(audio_speech_preprocessor.py)</span></div>
+                  <p>VAD &amp; silence trimming, Log-Mel Spectrograms <code>(1, 64, T)</code>, UCI Dysphonia features (Jitter, Shimmer, HNR/NHR, F0, 13 MFCCs + deltas, RPDE, DFA).</p>
+                </div>
+                <div class="p-3 rounded bg-subtle space-y-1">
+                  <div class="font-mono font-semibold text-ink">2. 3D Structural MRI <span class="text-accent">(mri_3d_preprocessor.py)</span></div>
+                  <p>NIfTI RAS+ orientation, 3D Otsu + morphological skull-stripping, <code>(1, 96, 96, 96)</code> isometric resampling, 1st–99th percentile clipping &amp; Z-score normalization, orthogonal slices.</p>
+                </div>
+                <div class="p-3 rounded bg-subtle space-y-1">
+                  <div class="font-mono font-semibold text-ink">3. Clinical Tabular <span class="text-accent">(clinical_tabular_preprocessor.py)</span></div>
+                  <p>PPMI MDS-UPDRS (Parts I–IV), Hoehn &amp; Yahr (0–5), MoCA, Schwab &amp; England ADL %, DaTscan SPECT SBR ratios, median/mode imputation, quantile scaling.</p>
+                </div>
+                <div class="p-3 rounded bg-subtle space-y-1">
+                  <div class="font-mono font-semibold text-ink">4. Multimodal Synchronizer <span class="text-accent">(multimodal_dataset_builder.py)</span></div>
+                  <p>Binary presence masks <code>[has_speech, has_mri, has_clinical]</code>, stratified 70/15/15 splits, compressed <code>.npz</code> caching &amp; PyTorch DataLoader.</p>
+                </div>
+              </div>
+            </details>
+
+            <!-- INTERACTIVE INLINE LAB: GMU Missing-Modality Mask Simulator -->
+            <div class="p-5 rounded-[6px] hairline-box space-y-4" style="background-color: var(--bg-paper); border-color: var(--accent);">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 hairline-b">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-widest text-accent font-bold">Interactive Inline Lab</span>
+                  <h4 class="font-mono text-sm font-bold text-ink">GMU Missing-Modality Mask Simulator</h4>
+                </div>
+                <div class="font-mono text-xs px-2.5 py-1 rounded bg-surface hairline-box text-ink">
+                  Mask: <span id="gmuMaskDisplay" class="text-accent font-bold">[1, 1, 1]</span>
+                </div>
+              </div>
+
+              <!-- Binary Modality Toggles -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" id="toggleSpeech" onclick="toggleGmuModality('speech')" class="px-3 py-2.5 rounded-[4px] font-mono text-xs font-semibold bg-accent flex items-center justify-between cursor-pointer transition-colors">
+                  <span>has_speech</span>
+                  <span id="badgeSpeech">1</span>
+                </button>
+                <button type="button" id="toggleMri" onclick="toggleGmuModality('mri')" class="px-3 py-2.5 rounded-[4px] font-mono text-xs font-semibold bg-accent flex items-center justify-between cursor-pointer transition-colors">
+                  <span>has_mri</span>
+                  <span id="badgeMri">1</span>
+                </button>
+                <button type="button" id="toggleClinical" onclick="toggleGmuModality('clinical')" class="px-3 py-2.5 rounded-[4px] font-mono text-xs font-semibold bg-accent flex items-center justify-between cursor-pointer transition-colors">
+                  <span>has_clinical</span>
+                  <span id="badgeClinical">1</span>
+                </button>
+              </div>
+
+              <!-- Warning for [0, 0, 0] -->
+              <div id="gmuWarning" class="hidden p-3 rounded-[4px] font-mono text-xs font-semibold text-center" style="background-color: var(--accent-soft); color: var(--accent);">
+                ⚠ At least 1 modality required for GMU fusion and 4R CBR retrieval.
+              </div>
+
+              <!-- Dynamic GMU Attention Weights & CBR Output -->
+              <div id="gmuOutput" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <div class="md:col-span-7 space-y-2.5 font-mono text-xs">
+                  <div>
+                    <div class="flex justify-between mb-1"><span class="text-secondary">Speech (2D CNN + BiLSTM)</span><span id="wtSpeechVal" class="text-ink font-semibold">28%</span></div>
+                    <div class="w-full h-2 rounded bg-subtle overflow-hidden"><div id="wtSpeechBar" class="h-full bg-accent transition-all duration-300" style="width: 28%;"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1"><span class="text-secondary">3D MRI (3D ResNet-50)</span><span id="wtMriVal" class="text-ink font-semibold">42%</span></div>
+                    <div class="w-full h-2 rounded bg-subtle overflow-hidden"><div id="wtMriBar" class="h-full bg-accent transition-all duration-300" style="width: 42%;"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1"><span class="text-secondary">Clinical Tabular (MLP)</span><span id="wtClinicalVal" class="text-ink font-semibold">30%</span></div>
+                    <div class="w-full h-2 rounded bg-subtle overflow-hidden"><div id="wtClinicalBar" class="h-full bg-accent transition-all duration-300" style="width: 30%;"></div></div>
+                  </div>
+                </div>
+
+                <div class="md:col-span-5 p-3.5 rounded-[4px] bg-surface hairline-box space-y-2 font-mono text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-muted">4R CBR Twin Match:</span>
+                    <span id="cbrConfidence" class="text-accent font-bold">94.8%</span>
+                  </div>
+                  <div class="hairline-t pt-2 text-[11px] text-secondary leading-relaxed" id="cbrTrajectory">
+                    Projected 12-mo MDS-UPDRS III: +2.4 pts (Stable Early-Stage Twin #PPMI-3108).
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tech Stack -->
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">PyTorch</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Python</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">2D CNN + BiLSTM</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">3D ResNet-50</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">3D Grad-CAM</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">GMU</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">4R CBR</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">NIfTI</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Log-Mel Spectrograms</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">PPMI &amp; UCI</span>
+            </div>
+          </article>
+
+          <!-- ========================================================
+               DOSSIER 03: TOUCHLINE + REDIS PUB/SUB LAB
+          ======================================================== -->
+          <article class="dossier-card studio-card studio-card-hover p-6 sm:p-8 space-y-6" data-categories="Full-Stack,Real-Time" data-vision="DOSSIER_03: TOUCHLINE [0.97]">
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 hairline-b">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <span class="text-accent font-bold">DOSSIER 03</span>
+                  <span class="text-muted">·</span>
+                  <span class="px-2 py-0.5 rounded bg-subtle text-ink">Full-Stack</span>
+                  <span class="px-2 py-0.5 rounded bg-subtle text-ink">Real-Time</span>
+                  <span class="px-2 py-0.5 rounded bg-subtle text-accent">INTERACTIVE LAB INCLUDED</span>
+                </div>
+                <h3 class="font-serif text-3xl sm:text-4xl text-ink">TOUCHLINE — Real-Time Football Scoreboard</h3>
+                <p class="font-mono text-xs text-secondary italic">"Football, without the noise."</p>
+              </div>
+              <a
+                href="https://github.com/Yuvraj2511/touchline-live-sports-scoreboard"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-[4px] bg-accent font-mono text-xs font-semibold transition-colors"
+              >
+                View on GitHub ↗
+              </a>
+            </div>
+
+            <!-- Visual Architecture Pipeline -->
+            <div class="p-4 rounded-[4px] bg-subtle hairline-box space-y-2">
+              <div class="font-mono text-[10px] uppercase tracking-widest text-muted">Event-Driven Real-Time Pipeline</div>
+              <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink">
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">SportScore API</span>
+                <span class="text-accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">Node.js / Express</span>
+                <span class="text-accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">Redis Store (Hashes/Lists/Sets/ZSets)</span>
+                <span class="text-accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">Redis Pub/Sub</span>
+                <span class="text-accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">Socket.IO</span>
+                <span class="text-accent font-bold">→</span>
+                <span class="px-2.5 py-1 rounded bg-surface hairline-box">TOUCHLINE UI</span>
+              </div>
+            </div>
+
+            <!-- Expandable Technical Notes -->
+            <details class="rounded-[4px] hairline-box bg-surface group">
+              <summary class="px-4 py-3 font-mono text-xs font-semibold text-ink cursor-pointer flex items-center justify-between select-none">
+                <span>Expand Backend, Redis Data Structures &amp; REST API Notes</span>
+                <span class="text-accent group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <div class="px-4 pb-4 pt-2 hairline-t space-y-2 text-xs text-secondary leading-relaxed">
+                <p>Centralized live match centre with real-time Socket.IO broadcasting, completed match highlights, search/status filters (All/Live/Upcoming/Completed), 10/20/50 pagination, and an integrated Developer Lab.</p>
+                <p><strong class="text-ink font-mono">REST Endpoints:</strong> <code>/api/matches</code> (CRUD), <code>/api/matches/:id/events</code>, <code>/api/index/minute/:minute</code>, <code>/api/index/status/:status</code>, <code>/api/aggregations/summary</code>.</p>
+                <p><strong class="text-ink font-mono">Redis Structures:</strong> Hashes (match state), Lists (event timelines), Sets (status indexing), Sorted Sets (minute indexing), and Pub/Sub (live broadcast).</p>
+              </div>
+            </details>
+
+            <!-- INTERACTIVE INLINE LAB: Mini Redis Pub/Sub & Socket.IO Match Simulator -->
+            <div class="p-5 rounded-[6px] hairline-box space-y-4" style="background-color: var(--bg-paper); border-color: var(--accent);">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 hairline-b">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-widest text-accent font-bold">Interactive Inline Lab</span>
+                  <h4 class="font-mono text-sm font-bold text-ink">Mini Redis Pub/Sub &amp; Socket.IO Match Simulator</h4>
+                </div>
+                <div class="px-3 py-1.5 rounded-[4px] bg-surface hairline-box font-mono text-sm font-bold text-ink flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: var(--status-ok);"></span>
+                  <span>ARS <span id="simHomeScore" class="text-accent">2</span> - <span id="simAwayScore" class="text-accent">1</span> MCI</span>
+                  <span class="text-muted">·</span>
+                  <span id="simMinute" class="text-ink">68'</span>
+                </div>
+              </div>
+
+              <!-- Controls -->
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="simTouchline('goalHome')" class="px-3 py-1.5 rounded-[4px] bg-accent font-mono text-xs font-semibold cursor-pointer transition-colors">+ Goal Home</button>
+                <button type="button" onclick="simTouchline('goalAway')" class="px-3 py-1.5 rounded-[4px] hairline-box bg-surface font-mono text-xs font-semibold text-ink hover:border-[var(--accent)] cursor-pointer transition-colors">+ Goal Away</button>
+                <button type="button" onclick="simTouchline('addMin')" class="px-3 py-1.5 rounded-[4px] hairline-box bg-surface font-mono text-xs font-semibold text-ink hover:border-[var(--accent)] cursor-pointer transition-colors">+5 Min</button>
+                <button type="button" onclick="simTouchline('reset')" class="px-3 py-1.5 rounded-[4px] hairline-box bg-subtle font-mono text-xs text-secondary hover:text-ink cursor-pointer transition-colors">Reset</button>
+              </div>
+
+              <!-- Live Redis/Socket.IO Event Log -->
+              <div id="touchlineLog" class="p-3 rounded-[4px] bg-surface hairline-box font-mono text-[11px] space-y-1 max-h-32 overflow-y-auto text-secondary">
+                <div><span class="text-accent">[READY]</span> Connected to redis://localhost:6379 · Subscribed to <code>match_updates</code></div>
+              </div>
+            </div>
+
+            <!-- Tech Stack -->
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Node.js</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Express.js</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Redis</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Redis Pub/Sub</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">Socket.IO</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">HTML5</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">CSS3</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">JavaScript</span>
+              <span class="px-2.5 py-1 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">SportScore API</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 02 — TECHNICAL SKILLS MATRIX
+      ============================================================ -->
+      <section id="skills" class="scroll-mt-24 space-y-6" data-vision="SKILLS_MATRIX [0.95]">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 hairline-b">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-accent">02 // Capabilities</span>
+            <h2 class="font-serif text-4xl sm:text-5xl text-ink mt-1">Technical Skills</h2>
+          </div>
+          <input
+            id="skillSearch"
+            type="text"
+            placeholder="Filter stack (e.g. PyTorch, Redis)..."
+            class="w-full sm:w-64 px-3.5 py-2 rounded-[4px] hairline-box bg-surface font-mono text-xs text-ink placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent)]"
+          />
+        </div>
+
+        <div class="studio-card p-6 sm:p-8 space-y-6">
+          <div id="skillTabs" class="flex flex-wrap gap-2"></div>
+          <div id="skillsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 03 — CERTIFICATIONS SHOWCASE
+      ============================================================ -->
+      <section id="certifications" class="scroll-mt-24 space-y-6" data-vision="CREDENTIALS_VERIFIED [0.99]">
+        <div class="pb-4 hairline-b">
+          <span class="font-mono text-xs uppercase tracking-widest text-accent">03 // Credentials</span>
+          <h2 class="font-serif text-4xl sm:text-5xl text-ink mt-1">Certifications</h2>
+        </div>
+
+        <!-- Featured Oracle GenAI Pro -->
+        <div class="studio-card p-6 sm:p-8 border-l-4" style="border-left-color: var(--accent);">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div class="space-y-2.5 max-w-3xl">
+              <div class="font-mono text-[11px] uppercase tracking-widest text-accent font-semibold">
+                Featured Professional Certification · Oracle Cloud · 2025
+              </div>
+              <h3 class="font-serif text-2xl sm:text-3xl text-ink leading-snug">
+                Oracle Cloud Infrastructure 2025 Certified Generative AI Professional
+              </h3>
+              <p class="text-sm sm:text-base text-secondary leading-relaxed">
+                Professional certification focused on Generative AI concepts, LLMs, RAG, AI Agents, Embeddings, and Oracle Cloud Infrastructure.
+              </p>
+            </div>
+            <span class="shrink-0 px-3 py-1 rounded-[4px] font-mono text-xs hairline-box bg-subtle text-ink">Verified 2025</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="studio-card p-6 space-y-2">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-muted">Oracle Cloud · 2025</div>
+            <h3 class="text-base font-bold text-ink">Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate</h3>
+            <p class="text-sm text-secondary leading-relaxed">Validated foundational knowledge of AI, Machine Learning, Generative AI, and Oracle Cloud AI services.</p>
+          </div>
+          <div class="studio-card p-6 space-y-2">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-muted">Oracle · Databases</div>
+            <h3 class="text-base font-bold text-ink">Oracle SQL Bootcamp</h3>
+            <p class="text-sm text-secondary leading-relaxed">Practical certification covering SQL querying, relational schema design, and database operations.</p>
+          </div>
+          <div class="studio-card p-6 space-y-2">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-muted">Canva · Media</div>
+            <h3 class="text-base font-bold text-ink">Canva — Promotional Video Creation</h3>
+            <p class="text-sm text-secondary leading-relaxed">Certification focused on designing and producing structured promotional video content.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION 04 — EXPERIENCE & EDUCATION
+      ============================================================ -->
+      <section id="background" class="scroll-mt-24 space-y-6" data-vision="TIMELINE_RECORDS [0.94]">
+        <div class="pb-4 hairline-b">
+          <span class="font-mono text-xs uppercase tracking-widest text-accent">04 // Background</span>
+          <h2 class="font-serif text-4xl sm:text-5xl text-ink mt-1">Experience &amp; Education</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Experience -->
+          <div class="studio-card p-6 sm:p-8 space-y-4">
+            <div class="flex items-center justify-between pb-3 hairline-b">
+              <h3 class="font-serif text-2xl text-ink">Experience</h3>
+              <span class="font-mono text-xs text-muted">01 Role</span>
+            </div>
+            <div class="space-y-3">
+              <div class="flex items-baseline justify-between gap-2">
+                <h4 class="text-lg font-bold text-ink">KBR Pumps</h4>
+                <span class="font-mono text-xs text-accent font-semibold">Creator</span>
+              </div>
+              <p class="text-sm text-secondary leading-relaxed">
+                Developed a responsive company website showcasing KBR Pumps' products and services using HTML, CSS, JavaScript, and React.js with responsive layouts and interactive components.
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">HTML</span>
+                <span class="px-2.5 py-0.5 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">CSS</span>
+                <span class="px-2.5 py-0.5 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">JavaScript</span>
+                <span class="px-2.5 py-0.5 rounded-[3px] font-mono text-[11px] bg-subtle text-ink">React.js</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Education -->
+          <div class="studio-card p-6 sm:p-8 space-y-5">
+            <div class="flex items-center justify-between pb-3 hairline-b">
+              <h3 class="font-serif text-2xl text-ink">Education</h3>
+              <span class="font-mono text-xs text-muted">Academic</span>
+            </div>
+            <div class="space-y-5">
+              <div class="space-y-1">
+                <div class="flex items-baseline justify-between gap-2">
+                  <h4 class="text-base font-bold text-ink">Vellore Institute of Technology</h4>
+                  <span class="font-mono text-xs text-muted">2023 – 2027</span>
+                </div>
+                <p class="text-sm text-secondary">B.Tech in Computer Science (Core)</p>
+                <p class="font-mono text-xs font-semibold text-accent">CGPA: 8.44</p>
+              </div>
+              <div class="pt-4 hairline-t space-y-1">
+                <div class="flex items-baseline justify-between gap-2">
+                  <h4 class="text-base font-bold text-ink">Dr. Virendra Swaroop Public School</h4>
+                  <span class="font-mono text-xs text-muted">2023</span>
+                </div>
+                <p class="text-sm text-secondary">ICSE / ISC, UP</p>
+                <p class="font-mono text-xs font-semibold text-ink">Percentage: 90%</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="pt-8 hairline-t flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-secondary">
+        <p>© 2026 Yuvraj Singh · 0yuvraj456@gmail.com · +91-8840921606</p>
+        <div class="flex items-center gap-5">
+          <button onclick="openResumeModal()" class="hover:text-[var(--accent)] cursor-pointer transition-colors">Resume PDF</button>
+          <a href="https://github.com/Yuvraj2511" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent)] transition-colors">GitHub</a>
+          <a href="https://www.linkedin.com/in/yuvraj-singh-10682028a?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent)] transition-colors">LinkedIn</a>
+          <a href="#overview" class="hover:text-[var(--accent)] transition-colors">Top ↑</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ============================================================
+       INTERACTIVE `/` COMMAND TERMINAL MODAL
+  ============================================================ -->
+  <div id="cliModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-[2px]">
+    <div class="w-full max-w-2xl rounded-[6px] overflow-hidden shadow-2xl hairline-box bg-surface flex flex-col max-h-[82vh]">
+      <div class="px-4 py-3 hairline-b bg-subtle flex items-center justify-between font-mono text-xs">
+        <span class="font-semibold text-ink">ys-lab@studio:~ <span class="text-accent">(type "help")</span></span>
+        <button type="button" onclick="closeCliModal()" class="text-secondary hover:text-ink cursor-pointer">Close [ESC]</button>
+      </div>
+      <div id="cliHistory" class="p-4 font-mono text-xs space-y-2 overflow-y-auto flex-1 min-h-[260px] text-secondary">
+        <div><span class="text-accent font-bold">YS // LAB CLI v2.6</span> — Type <code class="text-ink">help</code> to see available commands.</div>
+      </div>
+      <form id="cliForm" class="px-4 py-3 hairline-t bg-surface flex items-center gap-2 font-mono text-xs">
+        <span class="text-accent font-bold">$</span>
+        <input
+          id="cliInput"
+          type="text"
+          autocomplete="off"
+          placeholder="help, about, projects, skills, certs, vision, theme, resume, contact, clear"
+          class="w-full bg-transparent text-ink focus:outline-none placeholder:text-[var(--ink-muted)]"
+        />
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       INTERACTIVE A4 RESUME PREVIEW MODAL
+  ============================================================ -->
+  <div id="resumeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-[2px]">
+    <div class="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-[6px] overflow-hidden shadow-2xl hairline-box bg-surface">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hairline-b" style="background-color: var(--bg-paper);">
+        <div class="font-mono text-xs font-semibold text-ink">
+          Yuvraj_Singh_Resume.pdf <span class="text-muted font-normal">· ATS A4 Portrait</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-[4px] bg-accent font-mono text-xs font-semibold cursor-pointer transition-colors">
+            Print / Save as PDF
+          </button>
+          <button type="button" onclick="closeResumeModal()" class="px-3 py-2 rounded-[4px] hairline-box bg-surface font-mono text-xs text-ink hover:border-[var(--accent)] cursor-pointer transition-colors">
+            Close
+          </button>
+        </div>
+      </div>
+      <div class="p-4 sm:p-8 overflow-y-auto bg-[#E5E2DA] dark:bg-[#090A0C]">
+        <div id="modalResumeMount" class="p-6 sm:p-10 shadow-lg bg-white rounded-[2px]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       DEDICATED PRINT-ONLY A4 ATS RESUME SHEET
+  ============================================================ -->
+  <div id="print-resume-sheet">
+    <div class="resume-sheet">
+      <!-- Header -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1.5px solid #141413; padding-bottom: 8px;">
+        <div>
+          <h1>Yuvraj Singh</h1>
+          <div style="font-size: 11.5px; color: #52504A; margin-top: 2px; font-weight: 600;">
+            Software Developer &amp; AI Enthusiast · B.Tech Computer Science (Core)
+          </div>
+        </div>
+        <div style="text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; line-height: 1.5; color: #262523;">
+          <div>0yuvraj456@gmail.com · +91-8840921606</div>
+          <div>github.com/Yuvraj2511</div>
+          <div>linkedin.com/in/yuvraj-singh-10682028a</div>
+        </div>
+      </div>
+
+      <!-- Education -->
+      <div class="r-section">
+        <div class="r-section-title">Education</div>
+        <div class="r-item">
+          <div class="r-row">
+            <strong>Vellore Institute of Technology</strong>
+            <span class="r-meta">2023 – 2027</span>
+          </div>
+          <div class="r-row" style="color: #52504A;">
+            <span>Bachelor of Technology in Computer Science (Core)</span>
+            <span class="r-meta" style="color: #141413; font-weight: 700;">CGPA: 8.44</span>
+          </div>
+        </div>
+        <div class="r-item">
+          <div class="r-row">
+            <strong>Dr. Virendra Swaroop Public School</strong>
+            <span class="r-meta">2023</span>
+          </div>
+          <div class="r-row" style="color: #52504A;">
+            <span>ICSE / ISC, Uttar Pradesh</span>
+            <span class="r-meta" style="color: #141413; font-weight: 700;">Percentage: 90%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Experience -->
+      <div class="r-section">
+        <div class="r-section-title">Experience</div>
+        <div class="r-item">
+          <div class="r-row">
+            <strong>KBR Pumps — Creator</strong>
+            <span class="r-meta">HTML, CSS, JavaScript, React.js</span>
+          </div>
+          <ul class="r-list">
+            <li>Developed a responsive company website showcasing KBR Pumps' products and services with responsive layouts and interactive React.js components.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Projects -->
+      <div class="r-section">
+        <div class="r-section-title">Projects</div>
+        <div class="r-item">
+          <div class="r-row">
+            <strong>ContentIQ — Full-Stack Content Analysis Platform</strong>
+            <span class="r-meta">github.com/Yuvraj2511/ContentIQ</span>
+          </div>
+          <ul class="r-list">
+            <li>Built a full-stack platform for analyzing PDF documents and images via PyPDF, Pillow, and Tesseract OCR (PyTesseract) to generate content quality insights and suggestions.</li>
+            <li>Engineered FastAPI REST endpoints and deployed separated React frontend and Dockerized backend on Render.</li>
+          </ul>
+        </div>
+
+        <div class="r-item">
+          <div class="r-row">
+            <strong>Multimodal Case-Based Clinical Decision Support for Parkinson's Disease</strong>
+            <span class="r-meta">github.com/Yuvraj2511/parkinsons_multimodal_cbr</span>
+          </div>
+          <ul class="r-list">
+            <li>Designed an end-to-end multimodal clinical decision support system integrating Speech (2D CNN + BiLSTM), 3D Structural MRI (3D ResNet-50 + 3D Grad-CAM), and PPMI clinical tabular data (MLP) via a Gated Multimodal Unit (GMU) and 4R CBR patient-twin engine.</li>
+            <li>Built a 4-stage preprocessing pipeline (Log-Mel spectrograms &amp; UCI dysphonia features, NIfTI RAS+ skull-stripping to 96³ grid, MDS-UPDRS/DaTscan scaling, and binary missing-modality masks with PyTorch DataLoaders).</li>
+          </ul>
+        </div>
+
+        <div class="r-item">
+          <div class="r-row">
+            <strong>TOUCHLINE — Real-Time Football Scoreboard</strong>
+            <span class="r-meta">github.com/Yuvraj2511/touchline-live-sports-scoreboard</span>
+          </div>
+          <ul class="r-list">
+            <li>Developed a real-time football match centre integrating SportScore API, Node.js/Express REST APIs, Redis (Hashes, Lists, Sets, Sorted Sets, Pub/Sub), and Socket.IO for live score broadcasts and match analytics.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Technical Skills -->
+      <div class="r-section">
+        <div class="r-section-title">Technical Skills</div>
+        <div class="r-skills-grid">
+          <div class="r-skill-label">Languages</div>
+          <div>Java, Python, C/C++, JavaScript, SQL</div>
+          <div class="r-skill-label">Web &amp; Backend</div>
+          <div>HTML5, CSS3, React.js, Node.js, Express.js, FastAPI, Socket.IO</div>
+          <div class="r-skill-label">AI / ML</div>
+          <div>PyTorch, TensorFlow, Keras, Deep Learning, 2D/3D CNN, BiLSTM, Generative AI, Computer Vision, OpenCV, Scikit-learn</div>
+          <div class="r-skill-label">Databases &amp; Cloud</div>
+          <div>Redis (Pub/Sub, Hashes, ZSets), MySQL, MongoDB, Docker, Render, Oracle Cloud Infrastructure (OCI), Git, GitHub</div>
+          <div class="r-skill-label">Core CS</div>
+          <div>Data Structures &amp; Algorithms, OOPS, DBMS, Computer Networks, Operating Systems</div>
+        </div>
+      </div>
+
+      <!-- Certifications -->
+      <div class="r-section">
+        <div class="r-section-title">Certifications</div>
+        <ul class="r-list">
+          <li><strong>Oracle Cloud Infrastructure 2025 Certified Generative AI Professional</strong> — LLMs, RAG, AI Agents, Embeddings, and OCI Generative AI.</li>
+          <li><strong>Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate</strong> — AI, Machine Learning, Generative AI, and Oracle Cloud AI services.</li>
+          <li><strong>Oracle SQL Bootcamp</strong> · <strong>Canva — Promotional Video Creation</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-[4px] font-mono text-xs font-medium shadow-lg flex items-center gap-2">
+    <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
+    <span id="toastMessage">Copied</span>
+  </div>
+
+  <!-- ============================================================
+       JAVASCRIPT LOGIC
+  ============================================================ -->
+  <script>
+    /* 1. DUAL STUDIO THEME (DRAFTING PAPER / OBSIDIAN LAB) */
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    function applyTheme(isDark) {
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        themeIcon.textContent = '☀';
+        themeLabel.textContent = 'Paper';
+      } else {
+        htmlEl.classList.remove('dark');
+        themeIcon.textContent = '☾';
+        themeLabel.textContent = 'Obsidian';
+      }
+      localStorage.setItem('ys_studio_theme', isDark ? 'dark' : 'light');
+    }
+
+    (function initTheme() {
+      const saved = localStorage.getItem('ys_studio_theme');
+      applyTheme(saved === 'dark');
+    })();
+
+    themeToggle.addEventListener('click', () => {
+      applyTheme(!htmlEl.classList.contains('dark'));
+    });
+
+    /* 2. AI VISION / X-RAY MODE + CURSOR TELEMETRY */
+    const visionToggle = document.getElementById('visionToggle');
+    const cursorCoords = document.getElementById('cursorCoords');
+
+    function toggleVisionMode() {
+      const active = document.body.classList.toggle('vision-active');
+      visionToggle.classList.toggle('bg-accent', active);
+      visionToggle.classList.toggle('bg-surface', !active);
+      showToast(active ? 'AI Vision X-Ray Mode: ENABLED' : 'AI Vision X-Ray Mode: OFF');
+    }
+
+    visionToggle.addEventListener('click', toggleVisionMode);
+
+    document.addEventListener('mousemove', (e) => {
+      if (document.body.classList.contains('vision-active')) {
+        const x = String(e.clientX).padStart(4, '0');
+        const y = String(e.clientY).padStart(4, '0');
+        cursorCoords.textContent = `X: ${x} · Y: ${y}`;
+      }
+    });
+
+    /* 3. 3D FLIPPABLE STUDIO PASS + TILT + LIVE IST CLOCK */
+    const studioPassCard = document.getElementById('studioPassCard');
+    const passTiltZone = document.getElementById('passTiltZone');
+    let isPassFlipped = false;
+
+    function togglePassFlip() {
+      isPassFlipped = !isPassFlipped;
+      studioPassCard.classList.toggle('is-flipped', isPassFlipped);
+      studioPassCard.style.transform = isPassFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+    }
+
+    passTiltZone.addEventListener('mousemove', (e) => {
+      const rect = passTiltZone.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      const baseRotateY = isPassFlipped ? 180 : 0;
+      studioPassCard.style.transform = `rotateY(${baseRotateY + x * 10}deg) rotateX(${-y * 10}deg)`;
+    });
+
+    passTiltZone.addEventListener('mouseleave', () => {
+      studioPassCard.style.transform = isPassFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+    });
+
+    function updateISTClock() {
+      const now = new Date();
+      const istStr = now.toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      const el = document.getElementById('istClock');
+      if (el) el.textContent = `${istStr} IST`;
+    }
+    setInterval(updateISTClock, 1000);
+    updateISTClock();
+
+    /* 4. PROJECT DOSSIERS CATEGORY FILTER */
+    document.querySelectorAll('.proj-filter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.proj-filter').forEach((b) => {
+          b.className = 'proj-filter px-3.5 py-1.5 rounded-[4px] font-mono text-xs font-medium hairline-box bg-surface text-secondary hover:text-ink cursor-pointer transition-colors';
+        });
+        btn.className = 'proj-filter px-3.5 py-1.5 rounded-[4px] font-mono text-xs font-semibold bg-accent cursor-pointer transition-colors';
+
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.dossier-card').forEach((card) => {
+          const cats = card.dataset.categories.split(',');
+          const show = filter === 'All' || cats.includes(filter);
+          card.style.display = show ? 'block' : 'none';
+        });
+      });
+    });
+
+    /* 5. INTERACTIVE LAB 1: GMU MISSING-MODALITY MASK SIMULATOR */
+    const gmuState = { speech: 1, mri: 1, clinical: 1 };
+    const gmuBaseWeights = { speech: 0.28, mri: 0.42, clinical: 0.30 };
+
+    function toggleGmuModality(key) {
+      gmuState[key] = gmuState[key] ? 0 : 1;
+      renderGmuSimulator();
+    }
+
+    function renderGmuSimulator() {
+      const { speech, mri, clinical } = gmuState;
+      document.getElementById('gmuMaskDisplay').textContent = `[${speech}, ${mri}, ${clinical}]`;
+
+      // Update toggle button styles
+      [
+        ['speech', 'toggleSpeech', 'badgeSpeech'],
+        ['mri', 'toggleMri', 'badgeMri'],
+        ['clinical', 'toggleClinical', 'badgeClinical'],
+      ].forEach(([k, btnId, badgeId]) => {
+        const active = gmuState[k] === 1;
+        const btn = document.getElementById(btnId);
+        document.getElementById(badgeId).textContent = gmuState[k];
+        btn.className = active
+          ? 'px-3 py-2.5 rounded-[4px] font-mono text-xs font-semibold bg-accent flex items-center justify-between cursor-pointer transition-colors'
+          : 'px-3 py-2.5 rounded-[4px] font-mono text-xs font-medium hairline-box bg-surface text-muted flex items-center justify-between cursor-pointer transition-colors';
+      });
+
+      const activeSum = speech * gmuBaseWeights.speech + mri * gmuBaseWeights.mri + clinical * gmuBaseWeights.clinical;
+      const warningEl = document.getElementById('gmuWarning');
+      const outputEl = document.getElementById('gmuOutput');
+
+      if (activeSum === 0) {
+        warningEl.classList.remove('hidden');
+        outputEl.classList.add('opacity-40');
+        ['Speech', 'Mri', 'Clinical'].forEach((n) => {
+          document.getElementById(`wt${n}Val`).textContent = '0%';
+          document.getElementById(`wt${n}Bar`).style.width = '0%';
+        });
+        document.getElementById('cbrConfidence').textContent = 'N/A';
+        document.getElementById('cbrTrajectory').textContent = 'Enable at least one modality to retrieve nearest patient twin.';
+        return;
+      }
+
+      warningEl.classList.add('hidden');
+      outputEl.classList.remove('opacity-40');
+
+      const wSpeech = Math.round(((speech * gmuBaseWeights.speech) / activeSum) * 100);
+      const wMri = Math.round(((mri * gmuBaseWeights.mri) / activeSum) * 100);
+      const wClinical = 100 - wSpeech - wMri;
+
+      document.getElementById('wtSpeechVal').textContent = `${wSpeech}%`;
+      document.getElementById('wtSpeechBar').style.width = `${wSpeech}%`;
+      document.getElementById('wtMriVal').textContent = `${wMri}%`;
+      document.getElementById('wtMriBar').style.width = `${wMri}%`;
+      document.getElementById('wtClinicalVal').textContent = `${wClinical}%`;
+      document.getElementById('wtClinicalBar').style.width = `${wClinical}%`;
+
+      const count = speech + mri + clinical;
+      let conf = '94.8%';
+      let traj = 'Projected 12-mo MDS-UPDRS III: +2.4 pts (Stable Early-Stage Twin #PPMI-3108).';
+      if (count === 2) {
+        conf = mri ? '89.2%' : '85.6%';
+        traj = 'Projected 12-mo MDS-UPDRS III: +2.8 pts (GMU re-weighted across 2 active modalities).';
+      } else if (count === 1) {
+        conf = mri ? '81.4%' : '76.9%';
+        traj = 'Projected 12-mo MDS-UPDRS III: +3.3 pts (Single-modality fallback; wider confidence interval).';
+      }
+
+      document.getElementById('cbrConfidence').textContent = conf;
+      document.getElementById('cbrTrajectory').textContent = traj;
+    }
+
+    /* 6. INTERACTIVE LAB 2: MINI REDIS PUB/SUB & SOCKET.IO MATCH SIMULATOR */
+    const matchSim = { home: 2, away: 1, minute: 68 };
+
+    function simTouchline(action) {
+      const logEl = document.getElementById('touchlineLog');
+      let logLine = '';
+
+      if (action === 'goalHome') {
+        matchSim.home += 1;
+        logLine = `HSET match:104 score_home ${matchSim.home} → RPUSH match:104:events "GOAL ARS ${matchSim.minute}'" → PUBLISH match_updates → io.emit('scoreUpdate')`;
+      } else if (action === 'goalAway') {
+        matchSim.away += 1;
+        logLine = `HSET match:104 score_away ${matchSim.away} → RPUSH match:104:events "GOAL MCI ${matchSim.minute}'" → PUBLISH match_updates → io.emit('scoreUpdate')`;
+      } else if (action === 'addMin') {
+        matchSim.minute = Math.min(90, matchSim.minute + 5);
+        logLine = `ZADD idx:minute ${matchSim.minute} match:104 → PUBLISH match_updates → io.emit('clockTick', { min: ${matchSim.minute} })`;
+      } else if (action === 'reset') {
+        matchSim.home = 2;
+        matchSim.away = 1;
+        matchSim.minute = 68;
+        logLine = `HMSET match:104 score_home 2 score_away 1 minute 68 → io.emit('matchReset')`;
+      }
+
+      document.getElementById('simHomeScore').textContent = matchSim.home;
+      document.getElementById('simAwayScore').textContent = matchSim.away;
+      document.getElementById('simMinute').textContent = `${matchSim.minute}'`;
+
+      const entry = document.createElement('div');
+      entry.innerHTML = `<span class="text-accent">[${matchSim.minute}']</span> ${logLine}`;
+      logEl.prepend(entry);
+    }
+
+    /* 7. TECHNICAL SKILLS MATRIX */
+    const skillsData = {
+      'Languages': ['Java', 'Python', 'C/C++', 'JavaScript', 'SQL'],
+      'Web & Backend': ['HTML5', 'CSS3', 'React.js', 'Node.js', 'Express.js', 'FastAPI', 'Socket.IO'],
+      'AI / ML': ['PyTorch', 'TensorFlow', 'Keras', 'Deep Learning', '2D/3D CNN', 'BiLSTM', 'Generative AI', 'Computer Vision', 'OpenCV', 'Scikit-learn'],
+      'Databases & Cloud': ['Redis (Pub/Sub, Hashes, ZSets)', 'MySQL', 'MongoDB', 'Docker', 'Render', 'Oracle Cloud Infrastructure (OCI)', 'Git', 'GitHub'],
+      'Core CS': ['Data Structures & Algorithms', 'OOPS', 'DBMS', 'Computer Networks', 'Operating Systems'],
+    };
+
+    let activeSkillCat = 'All';
+    let skillQuery = '';
+
+    function renderSkillTabs() {
+      const tabs = ['All', ...Object.keys(skillsData)];
+      document.getElementById('skillTabs').innerHTML = tabs.map((cat) => {
+        const active = cat === activeSkillCat;
+        const cls = active
+          ? 'px-3 py-1.5 rounded-[4px] font-mono text-xs font-semibold bg-accent cursor-pointer transition-colors'
+          : 'px-3 py-1.5 rounded-[4px] font-mono text-xs font-medium bg-subtle text-secondary hover:text-ink cursor-pointer transition-colors';
+        return `<button onclick="setSkillCat('${cat}')" class="${cls}">${cat}</button>`;
+      }).join('');
+    }
+
+    function renderSkills() {
+      const container = document.getElementById('skillsContainer');
+      const items = activeSkillCat === 'All'
+        ? Object.entries(skillsData).flatMap(([cat, list]) => list.map((name) => ({ name, cat })))
+        : skillsData[activeSkillCat].map((name) => ({ name, cat: activeSkillCat }));
+
+      const filtered = skillQuery.trim()
+        ? items.filter((i) =>
+            i.name.toLowerCase().includes(skillQuery.toLowerCase()) ||
+            i.cat.toLowerCase().includes(skillQuery.toLowerCase())
+          )
+        : items;
+
+      if (!filtered.length) {
+        container.innerHTML = `<p class="font-mono text-xs text-muted">No skills matching "${skillQuery}".</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((item) => `
+        <div class="px-3 py-1.5 rounded-[4px] hairline-box flex items-center gap-2 font-mono text-xs" style="background-color: var(--bg-paper);">
+          <span class="text-ink font-medium">${item.name}</span>
+          ${activeSkillCat === 'All' ? `<span class="text-[10px] text-muted">${item.cat}</span>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function setSkillCat(cat) {
+      activeSkillCat = cat;
+      renderSkillTabs();
+      renderSkills();
+    }
+
+    document.getElementById('skillSearch').addEventListener('input', (e) => {
+      skillQuery = e.target.value;
+      renderSkills();
+    });
+
+    /* 8. INTERACTIVE `/` COMMAND TERMINAL */
+    const cliModal = document.getElementById('cliModal');
+    const cliHistory = document.getElementById('cliHistory');
+    const cliInput = document.getElementById('cliInput');
+
+    function openCliModal() {
+      cliModal.classList.remove('hidden');
+      cliModal.classList.add('flex');
+      setTimeout(() => cliInput.focus(), 50);
+    }
+
+    function closeCliModal() {
+      cliModal.classList.add('hidden');
+      cliModal.classList.remove('flex');
+    }
+
+    document.getElementById('cliToggle').addEventListener('click', openCliModal);
+    cliModal.addEventListener('click', (e) => {
+      if (e.target.id === 'cliModal') closeCliModal();
+    });
+
+    function appendCli(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      cliHistory.appendChild(div);
+      cliHistory.scrollTop = cliHistory.scrollHeight;
+    }
+
+    document.getElementById('cliForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = cliInput.value.trim();
+      if (!raw) return;
+      const cmd = raw.toLowerCase();
+      appendCli(`<span class="text-accent font-bold">$</span> <span class="text-ink">${raw}</span>`);
+      cliInput.value = '';
+
+      switch (cmd) {
+        case 'help':
+          appendCli(`Commands: <span class="text-ink">about, projects, skills, certs, vision, theme, resume, contact, clear</span>`);
+          break;
+        case 'about':
+          appendCli(`Yuvraj Singh — Software Developer &amp; AI Enthusiast. B.Tech CSE (Core) at VIT Vellore (CGPA 8.44).`);
+          break;
+        case 'projects':
+          appendCli(`1. <a href="https://github.com/Yuvraj2511/ContentIQ" target="_blank" class="text-accent underline">ContentIQ</a> — Full-Stack Content Analysis Platform (React, FastAPI, OCR, Docker)`);
+          appendCli(`2. <a href="https://github.com/Yuvraj2511/parkinsons_multimodal_cbr" target="_blank" class="text-accent underline">Parkinson's Multimodal CBR</a> — Speech + 3D MRI + Clinical Tabular GMU &amp; 4R CBR`);
+          appendCli(`3. <a href="https://github.com/Yuvraj2511/touchline-live-sports-scoreboard" target="_blank" class="text-accent underline">TOUCHLINE</a> — Real-Time Football Scoreboard (Node.js, Redis Pub/Sub, Socket.IO)`);
+          break;
+        case 'skills':
+          appendCli(`Languages: Java, Python, C/C++, JS, SQL | AI/ML: PyTorch, TensorFlow, 2D/3D CNN, BiLSTM, GenAI | Web/Cloud: React, Node, FastAPI, Redis, Socket.IO, Docker, OCI`);
+          break;
+        case 'certs':
+          appendCli(`• OCI 2025 Certified Generative AI Professional · • OCI 2025 AI Foundations Associate · • Oracle SQL Bootcamp · • Canva Video Creation`);
+          break;
+        case 'vision':
+          toggleVisionMode();
+          appendCli(`Toggled AI Vision X-Ray Mode.`);
+          break;
+        case 'theme':
+          applyTheme(!htmlEl.classList.contains('dark'));
+          appendCli(`Switched studio theme.`);
+          break;
+        case 'resume':
+          closeCliModal();
+          openResumeModal();
+          break;
+        case 'contact':
+          appendCli(`Email: <span class="text-ink">0yuvraj456@gmail.com</span> | Phone: <span class="text-ink">+91-8840921606</span> | GitHub: <a href="https://github.com/Yuvraj2511" target="_blank" class="text-accent underline">github.com/Yuvraj2511</a>`);
+          break;
+        case 'clear':
+          cliHistory.innerHTML = '';
+          break;
+        default:
+          appendCli(`Unknown command: "${raw}". Type <span class="text-ink">help</span>.`);
+      }
+    });
+
+    /* 9. RESUME MODAL */
+    function openResumeModal() {
+      const modal = document.getElementById('resumeModal');
+      document.getElementById('modalResumeMount').innerHTML = document.getElementById('print-resume-sheet').innerHTML;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeResumeModal() {
+      const modal = document.getElementById('resumeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('navResumeBtn').addEventListener('click', openResumeModal);
+    document.getElementById('heroResumeBtn').addEventListener('click', openResumeModal);
+    document.getElementById('resumeModal').addEventListener('click', (e) => {
+      if (e.target.id === 'resumeModal') closeResumeModal();
+    });
+
+    /* Global Keyboard Shortcuts */
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement.tagName;
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+        openCliModal();
+      }
+      if (e.key === 'Escape') {
+        closeCliModal();
+        closeResumeModal();
+      }
+    });
+
+    /* 10. CLIPBOARD COPY & TOAST */
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function copyText(text, msg) {
+      try {
+        const el = document.createElement('textarea');
+        el.value = text;
+        el.setAttribute('readonly', '');
+        el.style.position = 'absolute';
+        el.style.left = '-9999px';
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        showToast(msg);
+      } catch (err) {
+        showToast('Unable to copy automatically');
+      }
+    }
+
+    /* INIT */
+    window.onload = function () {
+      renderGmuSimulator();
+      renderSkillTabs();
+      renderSkills();
+    };
+  </script>
+</body>
+</html>
